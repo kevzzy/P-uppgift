@@ -1,0 +1,304 @@
+Dialog mellan användare och GitHub Copilot (GPT-4.1)
+
+---
+
+1. Användaren vill ladda in alla föremål från föremål.json till en dictionary med id som nyckel och värdet som en dictionary med alla parametrar.
+2. Copilot visar hur man gör detta och frågar om användaren vill fortsätta använda objekt eller dictionaries.
+3. Användaren vill att föremål_dict ska uppdateras efter varje loop i huvudprogrammet. Copilot uppdaterar loopen.
+4. Användaren rapporterar att det inte fungerar. Copilot inser att objekt ska användas och ändrar tillbaka.
+5. Användaren vill att ändringar ska sparas direkt till filen. Copilot lägger till lagra_föremål efter uppdatering.
+6. Användaren frågar om strukturen på föremål_dict. Copilot förklarar.
+7. Användaren frågar om att uppdatera och spara objekt. Copilot visar korrekt mönster.
+8. Användaren rapporterar att ändringar inte syns i JSON. Copilot kontrollerar och bekräftar att lagra_föremål anropas.
+9. Användaren frågar om att skriva ut värden i föremål_dict. Copilot visar exempel.
+10. Användaren frågar om att iterera över key-value. Copilot visar kod.
+11. Användaren frågar om if resultat:. Copilot förklarar truthiness i Python.
+12. Användaren rapporterar att namn-sökning inte fungerar. Copilot undersöker och hittar scope-problem.
+13. Användaren frågar om att göra föremål_dict global. Copilot förklarar.
+14. Användaren frågar om läs_in_föremål("föremål.json", {}). Copilot förklarar.
+15. Användaren frågar om laddning ska ske i main. Copilot bekräftar.
+16. Användaren frågar om fel på rad 152. Copilot förklarar scope-problem.
+17. Användaren frågar om det är enklare med global. Copilot håller med.
+18. Användaren frågar om föremål_dict i namn_sökning. Copilot förklarar global scope.
+19. Användaren vill ha 50 testobjekt i föremål.json. Copilot förbereder detta.
+20. Användaren vill filtrera bort utlånade föremål temporärt. Copilot visar hur man gör en temporär filtrering utan att ändra originaldict.
+21. Användaren frågar hur man kontrollerar att sortering med relevans fungerar. Copilot förklarar testmetod och printar relevans.
+22. Användaren bekräftar med "n" (troligen test).
+23. Användaren vill spara hela dialogen i repot som textfil. Copilot sparar denna sammanfattning.
+
+---
+
+Denna fil innehåller en sammanfattning av dialogen mellan användaren och GitHub Copilot (GPT-4.1) under utvecklingen av museiprojektet.
+
+---
+
+2026-03-24
+
+User: i namnsökning vill jag enbart att den ska kolla på namnet i objekten, det ska inte kunna matcha med kontexter eller beskrivningar
+Copilot: Nu söker namnsökningen endast på exakt namn (inte delsträngar eller i andra fält). Kontext och beskrivning påverkar inte längre namnsökningen.
+
+User: jag pratar om museum.py och jag vill dessutom att den ska kolla om del av sträng är rätt också
+Copilot: Nu söker namn_sökning även på delsträngar i namnet, inte bara exakt match. Endast namnet på objektet används för sökningen.
+
+User: hur kan jag bäst implemetera beräkna_relevans metoden i kontext sökningen, så att det blir som bäst för att jag ska ha den som en metod i klassen snarare än en funktion utanför klassen
+Copilot: Det bästa sättet är att låta metoden `beräkna_relevans` ta emot en lista av sökord och räkna hur många av dessa som förekommer i objektets kontext (eller kontexter). Då kan du anropa metoden på varje objekt vid kontext-sökning och sortera resultatet efter relevans.
+
+Exempel på implementation i klassen:
+
+def beräkna_relevans(self, sökord_lista):
+    relevans = 0
+    for sökord in sökord_lista:
+        for kontext in self.kontext:
+            if sökord.lower() in kontext.lower():
+                relevans += 1
+    return relevans
+
+Vid sökning kan du sedan göra:
+
+resultat = [(föremål, föremål.beräkna_relevans(sökord_lista)) for föremål in föremål_dict.values()]
+resultat = [item for item in resultat if item[1] > 0]
+resultat.sort(key=lambda x: x[1], reverse=True)
+
+Då får du en sorterad lista där de mest relevanta objekten kommer först. Vill du att jag ska implementera detta direkt i din kod?
+
+User: jag tänker att man vill ha en lista med alla sökresultat som gav minst en matchning av ordet, sedan kör man relevans på det och det läggs in i resultat med sin relevansnummer och sedan sorterar man hela listan efter relevansnummret. Men ska man ha som ett dictionary då så att relevansen är nyckeln? fast det går ju inte om nyckeln
+Copilot: Det är bättre att använda en lista med tuples: varje tuple innehåller (objektet, relevansvärdet). Då kan flera objekt ha samma relevans och du kan enkelt sortera listan på relevansvärdet.
+
+User: Specifikation till P-uppgift - Kevin Sandersson
+P-uppgift nr: 102
+Titel: Museum
+
+Beskrivning
+En databas för föremål hos ett museum
+Programmet ska hantera föremål och göra det möjligt för personal att lägga till nya föremål, ta bort föremål, samt uppdatera information om föremål. 
+Besökare ska kunna söka efter föremål via namn, sammanhang (kontext) och fritextsöka i beskrivningar
+Alla föremål och dess data ska sparas i en fil mellan körningar
+Programmet ska dessutom hålla reda på utlånade föremål
+
+Algorithm
+Programmet läser in alla föremål från en fil
+Upprepa följande huvudlopp till användaren vill sluta
+Sökning av föremål. Användare väljer vilket sök de vill göra och väljer om de vill filtrera bort utlånade föremål
+Lägga till föremål: Ett nytt föremål skapas och läggs till i dictionary
+Ta bort föremål: Användaren anger ID och objektet tas bort om det finns i dictionary
+Uppdatera föremål: Användaren anger ID och skriver in nya värden för ett objekt, vilket uppdaterar dictionary
+    3. Programmet avslutas och dictionary med föremål läses in på samma fil som             en uppdaterad version.
+
+Sökalgoritm
+Användaren väljer vilken typ av sök den vill genomföra
+Användaren väljer om den vill ha med utlånade objekt eller inte om den inte vill ha med kollar den så att låntagare från museumföremål klassen är tom
+Sökning
+För fritextsökning av beskrivning delas sökorden upp i en lista och sedan körs en loop över beskrivningarna för alla objekt som räknar antalet matchningar. Resultaten sparas i en tom lista om det finns fler än 0 matchningar. Sedan sorteras listan så att den sökningen med flesta antalet matchningar kommer först 
+För sökning av namnet kollar programmet om det finns i dictionary för namn eller om delen av namnet stämmer
+För sökning av kontext kollar man om kontexten finns i objektens kontextlista (då det kan finnas fler). 
+
+
+Datastrukturer
+Alla föremål i museet ska sparas i en fil och läsas in när programmet körs. Det lagras som ett dictionary med id som nyckel och objektet från klassen som värde. En lista för kontexter, då ett föremål kan ingå i flera samtidigt. En lista för sökresultat för att kunna sortera för relevans. 
+
+Klasser och metoder
+class Museumföremål:
+
+namn: Namnet på föremålet (str)
+identifikation: Identifikationsnumret på föremålet (int)
+beskrivning: Beskrivning av föremålet (str)
+kontext: Vilken/vilka kategorier av utställning som objektet tillhör (lista av kontexter)
+antal_sökningar: Räknar hur många gånger ett objekt har sökts efter (int)
+låntagare: visar om föremålet är utlånad och vart (str) eller inte tom sträng
+
+resultat = []
+
+Skapar en instans av ett nytt föremål
+param namn: Namnet på föremålet (str)
+param identifikation: Identifikationsnumret på föremålet (int)
+param beskrivning: Beskrivning av föremålet (str)
+param kontext: Vilken kategori av utställning tillhör objektet kan vara flera samtidigt (lista)
+param antal_sökningar: Räknar hur många gånger objektet sökts efter (int)
+param låntagare: Visar om vart föremålet är utlånat (om det är det)
+
+for föremål in föremål_dict.values():
+Printar ut föremålets namn, identifikation, kontext och beskrivning antal sökningar och vart föremålet är utlånad (om det är det)
+:return: en sträng som inkluderar namnet, identifikation, kontext(er), beskrivning, antal sökningar och vart föremålet är utlånad (om det är det)
+
+    relevans = föremål.beräkna_relevans(sökord_lista)
+Uppdaterar ett föremåls kontext eller beskrivning
+Tar in ett nytt kontext eller ny beskrivning och om inget anges så ändras inte kontexten eller beskrivningen
+returnerar en uppdaterad verision av föremålet
+
+    if relevans > 0:
+Ser hur många gånger sökorden förekommer i self.beskrivning
+Returnerar en int på hur många matchningar ett objekt får
+
+        resultat.append((föremål, relevans))
+Ökar antal sökningar med 1 varje gång föremålet söks efter, anropas för de objekt som visas som sökalternativ
+
+
+Funktioner:
+resultat.sort(key=lambda x: x[1], reverse=True)
+Läser in filen där alla föremål lagras 
+Felhantering som kollar om filen existerar
+return: alla föremål för att hitta det man söker efter 
+
+
+Lägger till nya föremål i filen där föremålen lagras
+
+Då får du en sorterad lista där de mest relevanta objekten kommer först. Vill du att jag implementerar detta i din kod?
+Tar bort föremål baserat på dess id, vilket är nyckeln till föremålen i dictionary. 
+Enbart personal ska kunna ta bort ett föremål, och har tillgång till id
+Indata: Dictionary med föremål
+Utdata: Uppdaterat dictionary med föremål
+
+
+Tar in input från användaren och lägger till det i föremål_dictionary
+Kallar på funktionen lagra_föremål och lägger till det nya föremålet
+
+User: vad betyder @classmethod
+Används för att visa menyn
+Printar: Museets hjälpreda!
+S - Sök efter föremål 
+N - Nytt föremål
+T - Ta bort föremål
+U - Uppdatera kontext/beskrivning av föremål
+A - Avsluta
+return: nothing
+
+Copilot: @classmethod är en dekoratör i Python som gör att metoden får klassen (inte instansen) som första argument, vanligtvis kallad cls. Det används ofta för att skapa objekt från t.ex. en dictionary eller annan data, och kan anropas direkt på klassen utan att skapa en instans först.
+Används för att visa programmets sökfunktion:
+Museets sökfunktion!
+N - Söka på föremålsnamn
+S - Sök föremål utifrån sammanhang (kontext)
+B - Fritextsöka i föremålsbeskrivningar
+T - Tillbaka till huvudmenyn  
+:return: nothing
+
+
+Används för att få en input av vilket val användaren väljer
+return: en string 
+
+User: måste man ha med det i koden?
+Tar en in en input och matchar det med ett alternativ om vilken sökning som ska utföras. 3 elif satser:
+Namnsökning
+Kör en loop över värdena för objekten i dictionary för att matcha namn
+return: en lista med matchningar
+Kontextsökning
+Kör en loop över värdena för objekten i dictionary för att matcha kontext/kontexter
+return: en lista med matchningar
+Frisökning
+return: en lista med matchningar efter relevans
+	
+Copilot: Nej, du måste inte ha med @classmethod i din kod om du inte behöver en metod som arbetar på klassen istället för på instanser. Använd det bara om du vill skapa objekt från t.ex. en dictionary eller behöver en metod som ska anropas på klassen, inte på ett enskilt objekt.
+Felsökning som säkerställer att man skrivit in en siffra där man ska skriva in siffror
+return: en integer som var input
+
+
+Ser till att strängen inte är tom och i rätt format
+return: en sträng som var input
+
+Huvudprogrammet
+Visar huvudmeny, läser in fil av föremål på museet
+Läser användarens val och kör funktion sökning, ta bort eller lägg till
+Söker efter vald kategori och matchar sökord till dictionary
+Sparar och uppdaterar fil av föremål efter programmet avslutats 
+
+
+Copilot: 
+Tack för den detaljerade specifikationen! Här är en plan för att implementera programmet enligt dina krav:
+
+**Plan för implementation:**
+1. Skapa klassen `Museumföremål` med alla attribut och metoder.
+2. Skapa funktioner för att läsa in och lagra föremål till/från fil (använd t.ex. pickle eller json).
+3. Implementera funktioner för att lägga till, ta bort och uppdatera föremål.
+4. Implementera sökfunktioner: namn, kontext och fritextsökning.
+5. Skapa menyer och huvudloop för användarinteraktion.
+6. Lägg till inputvalidering och felhantering.
+
+Jag börjar med att skapa klassen `Museumföremål` och grundläggande filhantering i [museum.py](museum.py). Sedan bygger vi vidare steg för steg. Jag återkommer strax med första kodsteget.
+
+User: hur gör man så att det läser in det i en json fil istället?
+
+Copilot:
+För att spara och läsa in objekt från en JSON-fil i Python behöver du:
+
+1. Göra om objekten till dictionaries innan du sparar dem (eftersom JSON inte kan spara egna klasser direkt).
+2. När du läser in från fil, skapa nya objekt från dictionaries.
+
+Här är ett exempel på hur du kan göra detta för klassen `Museumföremål`:
+
+**1. Lägg till metoder i klassen:**
+- `to_dict(self)` – returnerar en dictionary av objektet.
+- `@classmethod from_dict(cls, data)` – skapar ett objekt från en dictionary.
+
+**2. Använd `json`-modulen för att spara och läsa.**
+
+Jag implementerar dessa steg i din [museum.py](museum.py).
+
+Copilot:
+Nu kan du spara och läsa in dina föremål till/från en JSON-fil! Använd funktionerna `lagra_föremål_json(filename, föremål_dict)` för att spara och `läs_in_föremål_json(filename)` för att läsa in. Dessa hanterar konvertering mellan objekt och JSON automatiskt. Vill du ha exempel på hur du använder dem i huvudprogrammet?
+
+---
+
+Fortsättning på dialogen finns i tidigare versioner av denna fil och i chatthistoriken.
+User: varför fungerar inte koden?
+Copilot: Det finns ett fel i din klass: metoden `from_dict` saknar dekoratören `@classmethod` och första argumentet ska vara `cls`, inte `self`. Utan detta kan du inte anropa `Museumföremål.from_dict(...)` korrekt, vilket gör att programmet kraschar när du försöker läsa in föremål från fil.
+
+Vill du att jag rättar detta åt dig?
+
+User: ja
+Copilot: Nu är from_dict korrekt definierad som en classmethod och kommer fungera för att skapa objekt från dictionarys. Testa gärna att köra programmet igen!
+
+User: med få str input ska det gå att skriva ett tomt värde, men det ska inte gå att skriva ett nummer exempelvis
+Copilot: Nu kan få_str_input ta emot tomma strängar, men inte enbart siffror. Vill du även tillåta blandade tecken (bokstäver + siffror), eller bara rena bokstäver och tomt?
+
+User: det kanske är bättre att man inte väljer en id i början utan att det nya objektet bara tilldelas i ordning typ att första objektet har 00000 andra får 00001
+Copilot: Ja, det är en bra idé! Du kan automatiskt generera ett nytt ID genom att ta det högsta befintliga ID:t och öka med 1, eller använda längden på dictionaryn om du alltid vill ha löpande nummer. Vill du att jag implementerar detta så att ID genereras automatiskt när du lägger till ett nytt föremål?
+
+User: kan du beskriva hur jag skulle göra det
+Copilot: Absolut! Så här kan du automatiskt generera ett nytt ID när du lägger till ett nytt föremål:
+
+1. Hitta högsta befintliga ID: Titta på alla nycklar i föremål_dict (de är ID:n). Om det är tomt, börja på 0.
+2. Öka med 1: Nästa ID blir högsta ID + 1.
+3. Formatera ID: Om du vill ha t.ex. fem siffror med nollor: str(nytt_id).zfill(5)
+
+Exempel i kod:
+def generera_nytt_id(föremål_dict):
+    if föremål_dict:
+        max_id = max(int(i) for i in föremål_dict.keys())
+        return str(max_id + 1).zfill(5)
+    else:
+        return "00000"
+
+När du lägger till nytt föremål:
+id = generera_nytt_id(föremål_dict)
+lägg_till_föremål(föremål_dict, id, namn, beskrivning, kontexter)
+
+Vill du att jag implementerar detta direkt i din kod?
+
+User: hur kan jag använda museumklassen bättre?
+Copilot: För att använda din `Museumföremål`-klass bättre kan du:
+
+1. All logik om föremål (t.ex. relevans, uppdatering, konvertering till/från dict) ska ligga i klassen. Använd metoder på objekten istället för att hantera data direkt utanför klassen.
+2. Skapa och hantera föremål som objekt, inte som dicts. Spara objekten i en lista eller dict, och arbeta med dem via klassens metoder.
+3. Använd klassmetoder för att skapa objekt från fil/dict.
+4. Låt klassen hantera formatering av utskrift (t.ex. __str__).
+5. Kapsla in allting som rör ett föremål i klassen, så blir koden utanför enklare och tydligare.
+
+Vill du ha ett konkret exempel på hur du kan strukturera om din kod för att utnyttja klassen mer objektorienterat?
+
+User: vad gör strip
+Copilot: Metoden `.strip()` tar bort alla mellanslag (och radbrytningar, tabbar etc.) i början och slutet av en sträng. Den påverkar inte mellanslag inuti själva texten. Exempel:  
+`"  hej  ".strip()` ger `"hej"`.
+
+User: varför står det att föremål.json inte är en giltig json fil?
+Copilot: Det står så eftersom föremål.json är tom. En tom fil är inte giltig JSON – den måste innehålla minst ett tomt objekt (`{}`) eller en tom lista (`[]`). Spara filen med `[]` så fungerar det igen!
+
+User: men asså varför stannar den på ange namn på det nya föremålet?
+Copilot: Programmet väntar på att du ska skriva in ett namn och trycka Enter. Om inget händer är det för att du inte har matat in något värde i terminalen. Skriv ett namn och tryck Enter så går programmet vidare till nästa steg.
+
+User: varför kraschar filen?
+Copilot: Din kod kraschar troligen när du försöker ta bort eller uppdatera ett föremål, eftersom du använder `få_int_input` för att läsa in ID, men dina ID:n är strängar (t.ex. "00000") och inte heltal. Därför hittar du aldrig rätt ID i dictionaryn och får KeyError eller liknande problem.
+
+Lösning: Använd alltid strängar för ID, även vid borttagning och uppdatering. Vill du att jag fixar detta åt dig?
+
+User: vad gör z.fill(5)
+Copilot: `zfill(5)` är en metod för strängar i Python som fyller ut strängen med nollor till vänster så att den blir totalt 5 tecken lång.  
+Exempel: `"7".zfill(5)` ger `"00007"`.

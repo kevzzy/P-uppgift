@@ -1,5 +1,33 @@
 [
   {
-  
+    "namn": "Svärd",
+    "identifikation": "00000",
+    "kontexter": [
+      "Vikingatid",
+      "Medeltid"
+    ],
+    "beskrivning": "Svärd från vikingatiden",
+    "antal_sökningar": 10,
+    "låntagare": ""
+  },
+  {
+    "namn": "Svärd",
+    "identifikation": "00001",
+    "kontexter": [
+      "Vikingatiden"
+    ],
+    "beskrivning": "Svärd från vikingatiden",
+    "antal_sökningar": 3,
+    "låntagare": ""
+  },
+  {
+    "namn": "Svärd",
+    "identifikation": "00002",
+    "kontexter": [
+      "Järnåldern"
+    ],
+    "beskrivning": "Från järnåldern",
+    "antal_sökningar": 2,
+    "låntagare": "Sven andersson"
   }
 ]
